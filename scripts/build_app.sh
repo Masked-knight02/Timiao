@@ -27,12 +27,12 @@ strip -x "$APP_BUNDLE/Contents/MacOS/$APP_NAME" 2>/dev/null || true
 # Copy bundled assets directly into Contents/Resources/Resources
 cp -R "$ROOT_DIR/Sources/Timiao/Resources" "$APP_BUNDLE/Contents/Resources/Resources"
 
-# Generate AppIcon.icns from Logo.png if sips & iconutil are available
-LOGO_PNG="$ROOT_DIR/Sources/Timiao/Resources/Image/Icon/Logo.png"
+# Generate AppIcon.icns from original cute yellow cat AppIcon.png
+LOGO_PNG="$ROOT_DIR/Sources/Timiao/Resources/Image/Icon/AppIcon.png"
 if [[ -f "$LOGO_PNG" ]] && command -v sips >/dev/null && command -v iconutil >/dev/null; then
     ICONSET_DIR="$(mktemp -d)/AppIcon.iconset"
     mkdir -p "$ICONSET_DIR"
-    for size in 16 32 64 128 256 512; do
+    for size in 16 32 128 256 512; do
         sips -z "$size" "$size" "$LOGO_PNG" --out "$ICONSET_DIR/icon_${size}x${size}.png" >/dev/null 2>&1 || true
         double=$((size * 2))
         sips -z "$double" "$double" "$LOGO_PNG" --out "$ICONSET_DIR/icon_${size}x${size}@2x.png" >/dev/null 2>&1 || true

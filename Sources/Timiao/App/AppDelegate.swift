@@ -313,51 +313,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         mainWindow.setFrameOrigin(NSPoint(x: x, y: max(screenFrame.minY + 6, y)))
     }
 
-    // MARK: - Crisp Vector Template Cat Icon for macOS Menu Bar (<1 KB RAM)
+    // MARK: - Original Cute Yellow Cat Icon for macOS Menu Bar
 
     private func createMenuBarCatIcon() -> NSImage {
-        let size = NSSize(width: 18, height: 18)
-        let image = NSImage(size: size, flipped: false) { _ in
-            NSColor.black.setFill()
-
-            // Cute minimal peeking cat head with two pointy ears
-            let path = NSBezierPath()
-            path.move(to: NSPoint(x: 2.2, y: 2.5))
-            // Left cheek up to left ear
-            path.line(to: NSPoint(x: 2.2, y: 11.2))
-            path.line(to: NSPoint(x: 3.4, y: 15.8))
-            path.line(to: NSPoint(x: 6.8, y: 12.6))
-            // Forehead between ears
-            path.curve(
-                to: NSPoint(x: 11.2, y: 12.6),
-                controlPoint1: NSPoint(x: 8.2, y: 13.0),
-                controlPoint2: NSPoint(x: 9.8, y: 13.0)
-            )
-            // Right ear down to right cheek
-            path.line(to: NSPoint(x: 14.6, y: 15.8))
-            path.line(to: NSPoint(x: 15.8, y: 11.2))
-            path.line(to: NSPoint(x: 15.8, y: 2.5))
-            // Soft rounded bottom
-            path.curve(
-                to: NSPoint(x: 2.2, y: 2.5),
-                controlPoint1: NSPoint(x: 12.0, y: 1.8),
-                controlPoint2: NSPoint(x: 6.0, y: 1.8)
-            )
-            path.close()
-            path.fill()
-
-            // Cut out two cute eyes using clear compositing
-            NSGraphicsContext.current?.compositingOperation = .destinationOut
-            NSColor.black.setFill()
-            NSBezierPath(ovalIn: NSRect(x: 5.0, y: 6.2, width: 2.5, height: 2.8)).fill()
-            NSBezierPath(ovalIn: NSRect(x: 10.5, y: 6.2, width: 2.5, height: 2.8)).fill()
-
-            // Tiny cute nose/mouth notch
-            NSBezierPath(ovalIn: NSRect(x: 8.35, y: 4.5, width: 1.3, height: 1.0)).fill()
-
+        let source = ResourceLoader.shared.nsImage("Image/Icon/AppIcon.png")
+        let targetSize = NSSize(width: 18, height: 18)
+        let resized = NSImage(size: targetSize, flipped: false) { rect in
+            NSGraphicsContext.current?.imageInterpolation = .high
+            source.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1.0)
             return true
         }
-        image.isTemplate = true
-        return image
+        resized.isTemplate = false
+        return resized
     }
 }
