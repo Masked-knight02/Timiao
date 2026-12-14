@@ -34,6 +34,7 @@
                     </div>
                 </div>
                 <div class="hover-hint" data-i18n="hoverHint">试试把鼠标移到两只猫咪身上 🐾</div>
+                <button type="button" class="cat-sound-button" id="catSoundButton" hidden>开启猫咪音效</button>
             </div>
 
             <!-- Right Hero Copy & Download CTA (faithfully matching easycattimer.com/download) -->
@@ -151,6 +152,8 @@
                 badgeLight: "~3 MB 超轻量",
                 badgeMem: "极低内存占用",
                 hoverHint: "试试把鼠标移到两只猫咪身上 🐾",
+                enableCatSound: "开启猫咪音效",
+                disableCatSound: "关闭猫咪音效",
                 promoFilmTitle: "时喵宣传片",
                 promoFilmLink: "打开宣传片（MP4）",
                 alsoTitle: "也在这里",
@@ -183,6 +186,8 @@
                 badgeLight: "~3 MB Lightweight",
                 badgeMem: "Ultra-Low RAM",
                 hoverHint: "Hover over the two cats to see them peek 🐾",
+                enableCatSound: "Enable cat sounds",
+                disableCatSound: "Mute cat sounds",
                 promoFilmTitle: "Meet Timiao",
                 promoFilmLink: "Open the film (MP4)",
                 alsoTitle: "Also in here",
@@ -208,6 +213,53 @@
             }
         };
 
+        const catSoundButton = document.getElementById('catSoundButton');
+        const catAudio = new Audio();
+        let catSoundMuted = false;
+        let catSoundPlayingAllowed = false;
+
+        function updateCatSoundButton() {
+            const dict = document.documentElement.lang === 'en' ? i18n.en : i18n.zh;
+            catSoundButton.textContent = !catSoundMuted && catSoundPlayingAllowed
+                ? dict.disableCatSound : dict.enableCatSound;
+        }
+
+        async function playCatSound(direction) {
+            if (catSoundMuted) return;
+            const variant = 1 + Math.floor(Math.random() * 3);
+            catAudio.src = `./assets/audio/Cat${direction}-0${variant}.wav`;
+            try {
+                await catAudio.play();
+                catSoundPlayingAllowed = true;
+            } catch (error) {
+                if (error.name === 'NotAllowedError') catSoundPlayingAllowed = false;
+            }
+            updateCatSoundButton();
+        }
+
+        catSoundButton.hidden = false;
+        catSoundButton.addEventListener('click', () => {
+            catSoundMuted = !catSoundMuted && catSoundPlayingAllowed;
+            if (catSoundMuted) {
+                catAudio.pause();
+            } else {
+                playCatSound('Up');
+            }
+            updateCatSoundButton();
+        });
+
+        document.querySelectorAll('.cat-yellow, .cat-black').forEach(cat => {
+            cat.addEventListener('pointerenter', event => {
+                if (event.pointerType !== 'touch') playCatSound('Up');
+            });
+            cat.addEventListener('pointerleave', event => {
+                if (event.pointerType !== 'touch') playCatSound('Down');
+            });
+            cat.addEventListener('pointerup', event => {
+                if (event.pointerType === 'touch') playCatSound('Up');
+            });
+        });
+
         function setLang(lang) {
             const dict = i18n[lang] || i18n.zh;
             document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
@@ -218,6 +270,7 @@
             });
             document.getElementById('btnZh').classList.toggle('active', lang === 'zh');
             document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+            updateCatSoundButton();
         }
 
         document.getElementById('btnZh').addEventListener('click', () => setLang('zh'));

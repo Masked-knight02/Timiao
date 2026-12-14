@@ -449,6 +449,22 @@ a {
     color: #9b9b9b;
 }
 
+.cat-sound-button {
+    margin-top: 8px;
+    padding: 5px 12px;
+    border: 1px solid #ddd9d1;
+    border-radius: 14px;
+    background: #fff;
+    color: #625c51;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.cat-sound-button:hover {
+    background: #fff8e4;
+}
+
 /* Hero Right Column */
 #main .top .other {
     flex: 1 1 auto;
