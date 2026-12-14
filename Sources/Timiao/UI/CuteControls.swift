@@ -253,13 +253,67 @@ struct CuteVolumeSlider: View {
     }
 }
 
-// MARK: - NumericDigitField (Editable + Scroll Wheel Digits Box)
+// MARK: - InteractiveDigitBox (Always-visible SwiftUI Digits + Native Keyboard & Scroll Handling)
 
-final class ScrollableDigitTextField: NSTextField {
+final class DigitInputNSView: NSView {
+    var onFocusChanged: ((Bool) -> Void)?
+    var onDigitPressed: ((Int) -> Void)?
+    var onBackspace: (() -> Void)?
+    var onArrowVertical: ((Int) -> Void)?
+    var onSwitchSide: (() -> Void)?
     var onScrollDelta: ((Int) -> Void)?
     var onReturnPressed: (() -> Void)?
 
     private var accumulatedDelta: CGFloat = 0
+
+    override var acceptsFirstResponder: Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+    }
+
+    override func becomeFirstResponder() -> Bool {
+        onFocusChanged?(true)
+        return true
+    }
+
+    override func resignFirstResponder() -> Bool {
+        onFocusChanged?(false)
+        return true
+    }
+
+    override func keyDown(with event: NSEvent) {
+        switch event.keyCode {
+        case 36, 76: // Return / Enter
+            onReturnPressed?()
+            return
+        case 51, 117: // Backspace / Delete
+            onBackspace?()
+            return
+        case 48, 123, 124: // Tab / Left / Right
+            onSwitchSide?()
+            return
+        case 126: // Up Arrow
+            onArrowVertical?(1)
+            return
+        case 125: // Down Arrow
+            onArrowVertical?(-1)
+            return
+        case 53: // Escape -> unfocus
+            window?.makeFirstResponder(nil)
+            return
+        default:
+            break
+        }
+
+        if let chars = event.charactersIgnoringModifiers,
+           let first = chars.first,
+           first.isASCII,
+           let digit = Int(String(first)) {
+            onDigitPressed?(digit)
+            return
+        }
+    }
 
     override func scrollWheel(with event: NSEvent) {
         let delta = event.scrollingDeltaY
@@ -278,109 +332,161 @@ final class ScrollableDigitTextField: NSTextField {
             onScrollDelta?(delta > 0 ? 1 : -1)
         }
     }
-
-    override func keyDown(with event: NSEvent) {
-        if event.keyCode == 36 || event.keyCode == 76 { // Return / Enter
-            onReturnPressed?()
-            return
-        }
-        super.keyDown(with: event)
-    }
 }
 
-final class TwoDigitNumberFormatter: Formatter {
-    var maxValue: Int = 99
-
-    override func string(for obj: Any?) -> String? {
-        return obj as? String
-    }
-
-    override func getObjectValue(
-        _ obj: AutoreleasingUnsafeMutablePointer<AnyObject?>?,
-        for string: String,
-        errorDescription error: AutoreleasingUnsafeMutablePointer<NSString?>?
-    ) -> Bool {
-        obj?.pointee = string as NSString
-        return true
-    }
-
-    override func isPartialStringValid(
-        _ partialString: String,
-        newEditingString newString: AutoreleasingUnsafeMutablePointer<NSString?>?,
-        errorDescription error: AutoreleasingUnsafeMutablePointer<NSString?>?
-    ) -> Bool {
-        if partialString.isEmpty { return true }
-        guard partialString.count <= 2 else { return false }
-        guard partialString.allSatisfy({ $0.isASCII && $0.isNumber }) else { return false }
-        return true
-    }
-}
-
-struct NumericDigitField: NSViewRepresentable {
-    @Binding var text: String
-    let maxValue: Int
+struct DigitInputCaptureView: NSViewRepresentable {
+    @Binding var isFocused: Bool
+    var focusRequestToken: Int
+    let onDigitPressed: (Int) -> Void
+    let onBackspace: () -> Void
+    let onArrowVertical: (Int) -> Void
+    let onSwitchSide: () -> Void
     let onScrollDelta: (Int) -> Void
-    let onSubmit: () -> Void
+    let onReturnPressed: () -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(self)
+        Coordinator()
     }
 
-    func makeNSView(context: Context) -> ScrollableDigitTextField {
-        let field = ScrollableDigitTextField()
-        field.isBordered = false
-        field.isBezeled = false
-        field.drawsBackground = false
-        field.focusRingType = .none
-        field.alignment = .center
-        field.textColor = NSColor(srgbRed: 0x65 / 255.0, green: 0x65 / 255.0, blue: 0x65 / 255.0, alpha: 1.0)
-        field.font = ResourceLoader.shared.numberNSFont(size: 240)
-        field.lineBreakMode = .byClipping
-        field.usesSingleLineMode = true
-        field.cell?.isScrollable = false
-        field.cell?.wraps = false
-
-        let formatter = TwoDigitNumberFormatter()
-        formatter.maxValue = maxValue
-        field.formatter = formatter
-        field.delegate = context.coordinator
-        field.stringValue = text
-        field.onScrollDelta = onScrollDelta
-        field.onReturnPressed = onSubmit
-        return field
+    func makeNSView(context: Context) -> DigitInputNSView {
+        let view = DigitInputNSView()
+        bindCallbacks(view)
+        return view
     }
 
-    func updateNSView(_ nsView: ScrollableDigitTextField, context: Context) {
-        if nsView.stringValue != text {
-            nsView.stringValue = text
-        }
-        nsView.onScrollDelta = onScrollDelta
-        nsView.onReturnPressed = onSubmit
-    }
-
-    final class Coordinator: NSObject, NSTextFieldDelegate {
-        var parent: NumericDigitField
-
-        init(_ parent: NumericDigitField) {
-            self.parent = parent
-        }
-
-        func controlTextDidChange(_ obj: Notification) {
-            guard let field = obj.object as? NSTextField else { return }
-            let filtered = String(field.stringValue.filter { $0.isASCII && $0.isNumber }.prefix(2))
-            if field.stringValue != filtered {
-                field.stringValue = filtered
+    func updateNSView(_ nsView: DigitInputNSView, context: Context) {
+        bindCallbacks(nsView)
+        if context.coordinator.lastFocusToken != focusRequestToken {
+            context.coordinator.lastFocusToken = focusRequestToken
+            if focusRequestToken > 0 {
+                DispatchQueue.main.async {
+                    nsView.window?.makeFirstResponder(nsView)
+                }
             }
-            parent.text = filtered
         }
+    }
 
-        func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
-            if commandSelector == #selector(NSResponder.insertNewline(_:)) {
-                parent.onSubmit()
-                return true
+    private func bindCallbacks(_ view: DigitInputNSView) {
+        view.onFocusChanged = { focused in
+            DispatchQueue.main.async {
+                if self.isFocused != focused {
+                    self.isFocused = focused
+                }
             }
-            return false
         }
+        view.onDigitPressed = onDigitPressed
+        view.onBackspace = onBackspace
+        view.onArrowVertical = onArrowVertical
+        view.onSwitchSide = onSwitchSide
+        view.onScrollDelta = onScrollDelta
+        view.onReturnPressed = onReturnPressed
+    }
+
+    final class Coordinator {
+        var lastFocusToken: Int = 0
+    }
+}
+
+struct InteractiveDigitBox: View {
+    @Binding var text: String
+    let maxValue: Int
+    @Binding var isFocused: Bool
+    let focusRequestToken: Int
+    let onAdjust: (Int) -> Void
+    let onSwitchSide: () -> Void
+    let onSubmit: () -> Void
+
+    @State private var typedDigitsCount: Int = 0
+
+    var body: some View {
+        ZStack {
+            // Subtle focus indicator bar underneath digits when active
+            if isFocused {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(Color(hex: 0x656565, alpha: 0.45), lineWidth: 2)
+                    .frame(width: 132, height: 168)
+            }
+
+            // Always-visible crisp MaybeCuteFont digits (never clipped or hidden!)
+            Text(displayText)
+                .font(ResourceLoader.shared.numberFont(size: 215))
+                .foregroundColor(Color(hex: 0x656565))
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: true)
+                .allowsHitTesting(false)
+
+            // Native transparent input & scroll capture overlay
+            DigitInputCaptureView(
+                isFocused: $isFocused,
+                focusRequestToken: focusRequestToken,
+                onDigitPressed: { digit in
+                    handleDigit(digit)
+                },
+                onBackspace: {
+                    handleBackspace()
+                },
+                onArrowVertical: { delta in
+                    typedDigitsCount = 0
+                    onAdjust(delta)
+                    AudioSystem.shared.play(.defaultButtonDown)
+                },
+                onSwitchSide: onSwitchSide,
+                onScrollDelta: { delta in
+                    typedDigitsCount = 0
+                    onAdjust(delta)
+                    AudioSystem.shared.play(.defaultButtonDown)
+                },
+                onReturnPressed: onSubmit
+            )
+        }
+        .frame(width: 146, height: 176)
+        .contentShape(Rectangle())
+        .onChange(of: isFocused) { focused in
+            if focused {
+                typedDigitsCount = 0
+            } else {
+                normalizeValue()
+            }
+        }
+    }
+
+    private var displayText: String {
+        let digits = text.filter { $0.isASCII && $0.isNumber }
+        if digits.isEmpty { return "00" }
+        if digits.count == 1 { return "0" + digits }
+        return String(digits.prefix(2))
+    }
+
+    private func handleDigit(_ digit: Int) {
+        let current = Int(displayText) ?? 0
+        let newValue: Int
+        if typedDigitsCount == 0 {
+            newValue = digit
+            typedDigitsCount = 1
+        } else if typedDigitsCount == 1 {
+            let combined = (current % 10) * 10 + digit
+            newValue = min(maxValue, combined)
+            typedDigitsCount = 2
+        } else {
+            // Starting a fresh 2-digit entry after 2 digits were already typed
+            newValue = digit
+            typedDigitsCount = 1
+        }
+        text = String(format: "%02d", min(maxValue, max(0, newValue)))
+        AudioSystem.shared.play(.addOrLessNumber)
+    }
+
+    private func handleBackspace() {
+        let current = Int(displayText) ?? 0
+        let reduced = current / 10
+        text = String(format: "%02d", reduced)
+        typedDigitsCount = reduced > 0 ? 1 : 0
+        AudioSystem.shared.play(.defaultButtonDown)
+    }
+
+    private func normalizeValue() {
+        let val = min(maxValue, max(0, Int(displayText) ?? 0))
+        text = String(format: "%02d", val)
     }
 }
 

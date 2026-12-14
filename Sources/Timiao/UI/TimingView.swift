@@ -5,6 +5,11 @@ import SwiftUI
 struct TimingView: View {
     @ObservedObject var appState: AppState
 
+    @State private var isMinuteFocused = false
+    @State private var isSecondFocused = false
+    @State private var minuteFocusToken = 0
+    @State private var secondFocusToken = 0
+
     var body: some View {
         ZStack(alignment: .topLeading) {
             // Solid white card background
@@ -25,50 +30,52 @@ struct TimingView: View {
                 .offset(x: 60, y: 64)
                 .allowsHitTesting(false)
 
-            // Colon ":" (FontSize 240, #656565, left: 185, top: 40)
+            // Colon ":" baseline-aligned with both minute and second boxes
             Text(":")
-                .font(ResourceLoader.shared.numberFont(size: 240))
+                .font(ResourceLoader.shared.numberFont(size: 215))
                 .foregroundColor(Color(hex: 0x656565))
-                .offset(x: 185, y: 12)
+                .fixedSize()
+                .frame(width: 24, height: 176)
+                .offset(x: 185, y: 68)
                 .allowsHitTesting(false)
 
-            // Minute TextBox (150 x 200 clipped, left: 36, top: 62)
-            NumericDigitField(
+            // Minute Interactive Digit Box (always displays 00..99 clearly)
+            InteractiveDigitBox(
                 text: $appState.minuteText,
                 maxValue: 99,
-                onScrollDelta: { delta in
+                isFocused: $isMinuteFocused,
+                focusRequestToken: minuteFocusToken,
+                onAdjust: { delta in
                     appState.adjustMinute(delta)
-                    AudioSystem.shared.play(.defaultButtonDown)
+                },
+                onSwitchSide: {
+                    secondFocusToken += 1
                 },
                 onSubmit: {
                     AudioSystem.shared.play(.defaultButtonUp)
                     appState.startTimer()
                 }
             )
-            .frame(width: 150, height: 220)
-            .offset(y: -20)
-            .frame(width: 150, height: 200, alignment: .top)
-            .clipped()
-            .offset(x: 36, y: 62)
+            .offset(x: 38, y: 68)
 
-            // Second TextBox (150 x 200 clipped, right: 36 -> left: 208, top: 62)
-            NumericDigitField(
+            // Second Interactive Digit Box (always displays 00..59 clearly)
+            InteractiveDigitBox(
                 text: $appState.secondText,
                 maxValue: 59,
-                onScrollDelta: { delta in
+                isFocused: $isSecondFocused,
+                focusRequestToken: secondFocusToken,
+                onAdjust: { delta in
                     appState.adjustSecond(delta)
-                    AudioSystem.shared.play(.defaultButtonDown)
+                },
+                onSwitchSide: {
+                    minuteFocusToken += 1
                 },
                 onSubmit: {
                     AudioSystem.shared.play(.defaultButtonUp)
                     appState.startTimer()
                 }
             )
-            .frame(width: 150, height: 220)
-            .offset(y: -20)
-            .frame(width: 150, height: 200, alignment: .top)
-            .clipped()
-            .offset(x: 208, y: 62)
+            .offset(x: 208, y: 68)
 
             // Minute Up Button (20 x 20, left: 102, top: 36)
             CuteIconButton(

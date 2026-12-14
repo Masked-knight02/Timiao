@@ -84,15 +84,11 @@ final class AppState: ObservableObject {
             self.alwaysOnTop = true
         }
 
-        let savedSeconds = defaults.integer(forKey: Keys.lastInputSeconds)
-        if savedSeconds > 0 {
-            self.totalSeconds = savedSeconds
-            self.remainingSeconds = savedSeconds
-            let mins = min(99, savedSeconds / 60)
-            let secs = savedSeconds % 60
-            self.minuteText = String(format: "%02d", mins)
-            self.secondText = String(format: "%02d", secs)
-        }
+        // Match original Easy Cat Timer: always initialize to 00:00 on app launch
+        self.minuteText = "00"
+        self.secondText = "00"
+        self.totalSeconds = 0
+        self.remainingSeconds = 0
 
         AudioSystem.shared.setVolume(self.volume)
     }
