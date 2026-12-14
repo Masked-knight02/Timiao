@@ -14,7 +14,7 @@
 [![Release](https://img.shields.io/github/v/release/Masked-knight02/Timiao?color=ffcd2f&labelColor=4a463c)](https://github.com/Masked-knight02/Timiao/releases/latest)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[**官网下载页**](https://masked-knight02.github.io/Timiao/) · [**直接下载 macOS 安装包 (.dmg)**](https://github.com/Masked-knight02/Timiao/releases/download/v1.0.0/Timiao-macOS-v1.0.0.dmg) · [**下载压缩包 (.zip)**](https://github.com/Masked-knight02/Timiao/releases/download/v1.0.0/Timiao-macOS-v1.0.0.zip) · [**Releases**](https://github.com/Masked-knight02/Timiao/releases)
+[**官网下载页**](https://timiao.pages.dev/) · [**直接下载 macOS 安装包 (.dmg)**](https://github.com/Masked-knight02/Timiao/releases/download/v1.0.0/Timiao-macOS-v1.0.0.dmg) · [**下载压缩包 (.zip)**](https://github.com/Masked-knight02/Timiao/releases/download/v1.0.0/Timiao-macOS-v1.0.0.zip) · [**Releases**](https://github.com/Masked-knight02/Timiao/releases)
 
 </div>
 
