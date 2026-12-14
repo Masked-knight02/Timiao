@@ -34,7 +34,7 @@
                     </div>
                 </div>
                 <div class="hover-hint" data-i18n="hoverHint">试试把鼠标移到两只猫咪身上 🐾</div>
-                <button type="button" class="cat-sound-button" id="catSoundButton" hidden>开启猫咪音效</button>
+                <button type="button" class="cat-sound-button" id="catSoundButton" hidden>关闭猫咪音效</button>
             </div>
 
             <!-- Right Hero Copy & Download CTA (faithfully matching easycattimer.com/download) -->
@@ -153,6 +153,7 @@
                 badgeMem: "极低内存占用",
                 hoverHint: "试试把鼠标移到两只猫咪身上 🐾",
                 enableCatSound: "开启猫咪音效",
+                unlockCatSound: "点此播放猫咪音效",
                 disableCatSound: "关闭猫咪音效",
                 promoFilmTitle: "时喵宣传片",
                 promoFilmLink: "打开宣传片（MP4）",
@@ -187,6 +188,7 @@
                 badgeMem: "Ultra-Low RAM",
                 hoverHint: "Hover over the two cats to see them peek 🐾",
                 enableCatSound: "Enable cat sounds",
+                unlockCatSound: "Click to play cat sounds",
                 disableCatSound: "Mute cat sounds",
                 promoFilmTitle: "Meet Timiao",
                 promoFilmLink: "Open the film (MP4)",
@@ -216,12 +218,15 @@
         const catSoundButton = document.getElementById('catSoundButton');
         const catAudio = new Audio();
         let catSoundMuted = false;
-        let catSoundPlayingAllowed = false;
+        let catSoundBlocked = false;
 
         function updateCatSoundButton() {
             const dict = document.documentElement.lang === 'en' ? i18n.en : i18n.zh;
-            catSoundButton.textContent = !catSoundMuted && catSoundPlayingAllowed
-                ? dict.disableCatSound : dict.enableCatSound;
+            if (catSoundMuted) {
+                catSoundButton.textContent = dict.enableCatSound;
+            } else {
+                catSoundButton.textContent = catSoundBlocked ? dict.unlockCatSound : dict.disableCatSound;
+            }
         }
 
         async function playCatSound(direction) {
@@ -230,16 +235,16 @@
             catAudio.src = `./assets/audio/Cat${direction}-0${variant}.wav`;
             try {
                 await catAudio.play();
-                catSoundPlayingAllowed = true;
+                catSoundBlocked = false;
             } catch (error) {
-                if (error.name === 'NotAllowedError') catSoundPlayingAllowed = false;
+                if (error.name === 'NotAllowedError') catSoundBlocked = true;
             }
             updateCatSoundButton();
         }
 
         catSoundButton.hidden = false;
         catSoundButton.addEventListener('click', () => {
-            catSoundMuted = !catSoundMuted && catSoundPlayingAllowed;
+            catSoundMuted = !catSoundMuted && !catSoundBlocked;
             if (catSoundMuted) {
                 catAudio.pause();
             } else {
@@ -255,8 +260,8 @@
             cat.addEventListener('pointerleave', event => {
                 if (event.pointerType !== 'touch') playCatSound('Down');
             });
-            cat.addEventListener('pointerup', event => {
-                if (event.pointerType === 'touch') playCatSound('Up');
+            cat.addEventListener('click', event => {
+                if (event.pointerType === 'touch' || catSoundBlocked) playCatSound('Up');
             });
         });
 
