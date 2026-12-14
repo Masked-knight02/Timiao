@@ -9,7 +9,7 @@ struct SettingOverlayView: View {
     @State private var isVolumePopupVisible = false
     @State private var isStaffHovered = false
 
-    private let repoURL = URL(string: "https://github.com/Masked-knight02/Meowly-")!
+    private let repoURL = URL(string: "https://github.com/Masked-knight02/Timiao")!
 
     var body: some View {
         ZStack(alignment: .topLeading) {

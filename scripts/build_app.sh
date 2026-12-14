@@ -4,16 +4,28 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_NAME="Timiao"
 VERSION="1.0.0"
-BUILD_DIR="$ROOT_DIR/.build/release"
 DIST_DIR="$ROOT_DIR/dist"
 APP_BUNDLE="$DIST_DIR/${APP_NAME}.app"
 
-echo "==> Building ${APP_NAME} (Release, size-optimized)..."
 cd "$ROOT_DIR"
 if [[ -d "/Applications/Xcode.app/Contents/Developer" ]]; then
     export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
 fi
-swift build -c release -Xswiftc -Osize
+
+echo "==> Building ${APP_NAME} v${VERSION} (Universal arm64 + x86_64, size-optimized)..."
+if swift build -c release --arch arm64 --arch x86_64 -Xswiftc -Osize; then
+    BIN_PATH="$ROOT_DIR/.build/apple/Products/Release/$APP_NAME"
+    if [[ ! -f "$BIN_PATH" ]]; then
+        BIN_PATH="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/$APP_NAME"
+    fi
+else
+    echo "==> Universal build unavailable, falling back to host architecture..."
+    swift build -c release -Xswiftc -Osize
+    BIN_PATH="$(swift build -c release --show-bin-path)/$APP_NAME"
+fi
+
+echo "==> Binary info:"
+file "$BIN_PATH"
 
 echo "==> Assembling ${APP_BUNDLE}..."
 pkill -x "${APP_NAME}" 2>/dev/null || true
@@ -21,7 +33,7 @@ rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS"
 mkdir -p "$APP_BUNDLE/Contents/Resources"
 
-cp "$BUILD_DIR/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
+cp "$BIN_PATH" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 strip -x "$APP_BUNDLE/Contents/MacOS/$APP_NAME" 2>/dev/null || true
 
 # Copy bundled assets directly into Contents/Resources/Resources
@@ -79,13 +91,22 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
-# Ad-hoc sign so macOS Gatekeeper / local launch runs smoothly
+# Ad-hoc sign so macOS local launch runs smoothly
 codesign --force --deep --sign - "$APP_BUNDLE" 2>/dev/null || true
 
-# Also create distributable zip
+# Create distributable ZIP
 ZIP_PATH="$DIST_DIR/Timiao-macOS-v${VERSION}.zip"
 rm -f "$ZIP_PATH"
 (cd "$DIST_DIR" && zip -qry "$(basename "$ZIP_PATH")" "${APP_NAME}.app")
 
+# Create distributable DMG with /Applications drag-and-drop shortcut
+DMG_PATH="$DIST_DIR/Timiao-macOS-v${VERSION}.dmg"
+rm -f "$DMG_PATH"
+DMG_STAGE="$(mktemp -d)"
+cp -R "$APP_BUNDLE" "$DMG_STAGE/"
+ln -s /Applications "$DMG_STAGE/Applications"
+hdiutil create -volname "Timiao 时喵 v${VERSION}" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null
+rm -rf "$DMG_STAGE"
+
 echo "==> Done!"
-du -sh "$APP_BUNDLE" "$APP_BUNDLE/Contents/MacOS/$APP_NAME" "$ZIP_PATH"
+du -sh "$APP_BUNDLE" "$APP_BUNDLE/Contents/MacOS/$APP_NAME" "$ZIP_PATH" "$DMG_PATH"
