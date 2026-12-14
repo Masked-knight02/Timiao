@@ -16,6 +16,8 @@
 
 [**官网下载页**](https://timiao.pages.dev/) · [**直接下载 macOS 安装包 (.dmg)**](https://github.com/Masked-knight02/Timiao/releases/download/v1.0.0/Timiao-macOS-v1.0.0.dmg) · [**下载压缩包 (.zip)**](https://github.com/Masked-knight02/Timiao/releases/download/v1.0.0/Timiao-macOS-v1.0.0.zip) · [**Releases**](https://github.com/Masked-knight02/Timiao/releases)
 
+[**观看第二版宣传片（23 秒，有声）**](https://timiao.pages.dev/download/#promo-film-title) · [下载 MP4](https://raw.githubusercontent.com/Masked-knight02/Timiao/main/web/download/assets/timiao-film-v2.mp4)
+
 </div>
 
 ---
