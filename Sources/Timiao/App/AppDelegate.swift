@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private var statusItem: NSStatusItem!
     private var mainWindow: TimiaoWindow!
+    private var hostingView: NSHostingView<MainCardView>?
     private var isWindowVisible: Bool = false
 
     private let windowWidth: CGFloat = 434
@@ -271,10 +272,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func showMainWindow(activate: Bool) {
         // Lazily attach SwiftUI hosting view only while visible to keep memory ultra-low
-        if mainWindow.contentView == nil {
+        if hostingView == nil {
             let hosting = NSHostingView(rootView: MainCardView(appState: appState))
             hosting.frame = NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight)
+            hosting.autoresizingMask = [.width, .height]
             mainWindow.contentView = hosting
+            hostingView = hosting
         }
 
         mainWindow.orderFrontRegardless()
@@ -289,7 +292,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         mainWindow.orderOut(nil)
         isWindowVisible = false
         // Free SwiftUI backing textures, decoded bitmap cache, and idle audio buffers while tucked in menu bar!
-        mainWindow.contentView = nil
+        hostingView = nil
+        mainWindow.contentView = NSView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight))
         ResourceLoader.shared.clearImageCache()
         AudioSystem.shared.releaseIdlePlayers()
     }
