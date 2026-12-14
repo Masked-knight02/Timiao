@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <title>Timiao 时喵 - macOS Download</title>
+    <meta name="description" content="欢迎，把时喵 Timiao 带回家！专为 macOS 打造的超轻量顶部状态栏可爱猫咪倒计时软件。">
+    <meta name="keywords" content="Timiao,时喵,macOS,Cat Timer,Easy Cat Timer,倒计时,菜单栏,轻量计时器">
+    <link rel="icon" type="image/png" href="./assets/Logo.png">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <main id="main">
+        <div class="top">
+            <!-- Left Hero Illustration: Live Interactive Timiao Card + Peeking Cats -->
+            <div class="cat-stage" aria-label="Timiao 时喵预览">
+                <div class="timiao-menubar-pill">
+                    <span class="pill-cat" aria-hidden="true">🐱</span>
+                    <span class="pill-time" id="previewMenuTime">22:22</span>
+                </div>
+                <div class="timiao-card">
+                    <div class="card-topbar">
+                        <img src="./assets/Setting.png" alt="Setting" class="btn-setting">
+                        <img src="./assets/Minimum.png" alt="Hide" class="btn-min">
+                        <img src="./assets/Close.png" alt="Close" class="btn-close">
+                    </div>
+                    <div class="card-clock" id="previewClock">22:22</div>
+                    <div class="cat-yellow" title="Hover me!">
+                        <img src="./assets/YellowCat-Body.png" alt="小黄猫" class="cat-body">
+                        <img src="./assets/YellowCat-Hand.png" alt="" class="cat-hand">
+                    </div>
+                    <div class="cat-black" title="Hover me!">
+                        <img src="./assets/BlackCat-Body.png" alt="小黑猫" class="cat-body">
+                    </div>
+                </div>
+                <div class="hover-hint" data-i18n="hoverHint">试试把鼠标移到两只猫咪身上 🐾</div>
+            </div>
+
+            <!-- Right Hero Copy & Download CTA (faithfully matching easycattimer.com/download) -->
+            <div class="other">
+                <div class="title1" data-i18n="title1">欢迎，</div>
+                <div class="title2" data-i18n="title2">把时喵带回家！</div>
+                <div class="text" data-i18n="subtitle">( 专为 macOS 13+ 原生打造 · 支持状态栏收纳与自由拖动 )</div>
+                <a class="button" href="https://github.com/Masked-knight02/Meowly-/releases" target="_blank" rel="noopener" data-i18n="downloadBtn">下载 macOS&nbsp;&nbsp;v1.0.0</a>
+                <div class="meta-badges">
+                    <span class="badge" data-i18n="badgeNative">Swift 原生开发</span>
+                    <span class="badge" data-i18n="badgeLight">~3 MB 超轻量</span>
+                    <span class="badge" data-i18n="badgeMem">极低内存占用</span>
+                </div>
+                <div class="null"></div>
+            </div>
+        </div>
+
+        <div class="line"></div>
+
+        <!-- Bottom Links Section (exact layout rhythm of original download page) -->
+        <div class="bottom">
+            <div class="alsoInHere">
+                <div class="title" data-i18n="alsoTitle">也在这里</div>
+                <a class="github" href="https://github.com/Masked-knight02/Meowly-" target="_blank" rel="noopener">GitHub</a>
+                <a class="other" href="#about" data-i18n="aboutLink">关于时喵 (Timiao)</a>
+                <a class="steam" href="https://github.com/xujiangjiang/Easy-Cat-Timer" target="_blank" rel="noopener" data-i18n="tributeLink">致敬原版 Easy Cat Timer</a>
+            </div>
+            <div class="sourceCode">
+                <div class="title" data-i18n="sourceTitle">源代码</div>
+                <a class="desktop" href="https://github.com/Masked-knight02/Meowly-" target="_blank" rel="noopener" data-i18n="desktopCode">macOS 桌面端 (Swift)</a>
+                <a class="web" href="https://github.com/Masked-knight02/Meowly-/tree/main/web/download" target="_blank" rel="noopener" data-i18n="webCode">下载页面 (HTML / CSS)</a>
+            </div>
+        </div>
+
+        <!-- About / Features Section -->
+        <section id="about" class="about-section">
+            <div class="about-header">
+                <img src="./assets/NotificationCat.png" alt="时喵提示猫" class="notif-cat">
+                <div>
+                    <h2 data-i18n="aboutHeading">什么是时喵（Timiao）？</h2>
+                    <p data-i18n="aboutDesc">
+                        时喵是经典 Windows 桌面计时器 Easy Cat Timer 的 macOS 原生复刻版。完整保留原版两只可爱猫咪的悬停探头、绳子轻摆、张嘴咬绳交互动画与全套治愈音效，同时为 Mac 深度优化轻量化与状态栏体验。
+                    </p>
+                </div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="f-title" data-i18n="f1Title">🐱 100% 复刻猫咪动效与音效</div>
+                    <div class="f-desc" data-i18n="f1Desc">小黄猫暂停/继续、小黑猫重置，完整还原原版尺寸（394×344）、手写数字字体、QuarticEase 探头动效、轻摆拉绳及全部音效。</div>
+                </div>
+                <div class="feature-card">
+                    <div class="f-title" data-i18n="f2Title">📌 常驻顶部状态栏 & 自由拖动</div>
+                    <div class="f-desc" data-i18n="f2Desc">点击右上角最小化即可收纳到 Mac 顶部菜单栏并实时显示倒计时；也可以在桌面任意位置自由拖动、一键置顶。</div>
+                </div>
+                <div class="feature-card">
+                    <div class="f-title" data-i18n="f3Title">⚡ 纯原生 Swift，极致轻量化</div>
+                    <div class="f-desc" data-i18n="f3Desc">无 Electron 浏览器内核负担，收纳状态栏时自动释放视图与图片缓存，按需播放并回收音频资源，长时间后台运行也极省内存。</div>
+                </div>
+                <div class="feature-card">
+                    <div class="f-title" data-i18n="f4Title">🔔 异形猫咪倒计时完成弹窗</div>
+                    <div class="f-desc" data-i18n="f4Desc">倒计时结束时从屏幕右下角优雅滑出探头猫咪提醒卡片并播放原版提示音乐，不遮挡工作流。</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Fixed Top Navigation Bar (exact style of easycattimer.com) -->
+    <nav id="menu">
+        <div class="buttons">
+            <a class="logo" href="#main" aria-label="Timiao Home">
+                <div class="image"></div>
+            </a>
+            <div class="version">
+                <div class="rect"></div>
+                <div class="corner"></div>
+                <div class="text">v1.0</div>
+            </div>
+            <a class="whatIsIt" href="#about">
+                <div class="text" data-i18n="navAbout">关于时喵</div>
+                <div class="line"></div>
+            </a>
+            <div class="language">
+                <div class="text" data-i18n="navLang">语言</div>
+                <div class="line"></div>
+                <div class="choose">
+                    <div class="box"></div>
+                    <div class="corner"></div>
+                    <button type="button" class="english" id="btnEn">English</button>
+                    <button type="button" class="chinese active" id="btnZh">简体中文</button>
+                </div>
+            </div>
+            <div class="null"></div>
+            <a class="download" href="https://github.com/Masked-knight02/Meowly-/releases" target="_blank" rel="noopener" data-i18n="navDownload">下载</a>
+        </div>
+    </nav>
+
+    <script>
+        const i18n = {
+            zh: {
+                title1: "欢迎，",
+                title2: "把时喵带回家！",
+                subtitle: "( 专为 macOS 13+ 原生打造 · 支持状态栏收纳与自由拖动 )",
+                downloadBtn: "下载 macOS\u00A0\u00A0v1.0.0",
+                badgeNative: "Swift 原生开发",
+                badgeLight: "~3 MB 超轻量",
+                badgeMem: "极低内存占用",
+                hoverHint: "试试把鼠标移到两只猫咪身上 🐾",
+                alsoTitle: "也在这里",
+                aboutLink: "关于时喵 (Timiao)",
+                tributeLink: "致敬原版 Easy Cat Timer",
+                sourceTitle: "源代码",
+                desktopCode: "macOS 桌面端 (Swift)",
+                webCode: "下载页面 (HTML / CSS)",
+                navAbout: "关于时喵",
+                navLang: "语言",
+                navDownload: "下载",
+                aboutHeading: "什么是时喵（Timiao）？",
+                aboutDesc: "时喵是经典 Windows 桌面计时器 Easy Cat Timer 的 macOS 原生复刻版。完整保留原版两只可爱猫咪的悬停探头、绳子轻摆、张嘴咬绳交互动画与全套治愈音效，同时为 Mac 深度优化轻量化与状态栏体验。",
+                f1Title: "🐱 100% 复刻猫咪动效与音效",
+                f1Desc: "小黄猫暂停/继续、小黑猫重置，完整还原原版尺寸（394×344）、手写数字字体、QuarticEase 探头动效、轻摆拉绳及全部音效。",
+                f2Title: "📌 常驻顶部状态栏 & 自由拖动",
+                f2Desc: "点击右上角最小化即可收纳到 Mac 顶部菜单栏并实时显示倒计时；也可以在桌面任意位置自由拖动、一键置顶。",
+                f3Title: "⚡ 纯原生 Swift，极致轻量化",
+                f3Desc: "无 Electron 浏览器内核负担，收纳状态栏时自动释放视图与图片缓存，按需播放并回收音频资源，长时间后台运行也极省内存。",
+                f4Title: "🔔 异形猫咪倒计时完成弹窗",
+                f4Desc: "倒计时结束时从屏幕右下角优雅滑出探头猫咪提醒卡片并播放原版提示音乐，不遮挡工作流。"
+            },
+            en: {
+                title1: "Welcome,",
+                title2: "Take Timiao away",
+                subtitle: "( Native macOS 13+ · Menu Bar & Draggable Floating Cat Timer )",
+                downloadBtn: "Download\u00A0\u00A0v1.0.0",
+                badgeNative: "Native Swift",
+                badgeLight: "~3 MB Lightweight",
+                badgeMem: "Ultra-Low RAM",
+                hoverHint: "Hover over the two cats to see them peek 🐾",
+                alsoTitle: "Also in here",
+                aboutLink: "What's Timiao?",
+                tributeLink: "Original Easy Cat Timer",
+                sourceTitle: "Source Code",
+                desktopCode: "macOS Desktop (Swift)",
+                webCode: "Download Page (HTML / CSS)",
+                navAbout: "What's it?",
+                navLang: "Language",
+                navDownload: "Download",
+                aboutHeading: "What is Timiao (时喵)?",
+                aboutDesc: "Timiao is a native macOS recreation of the beloved Easy Cat Timer. It faithfully brings the exact dimensions, hand-drawn numbers, peeking cat animations, swaying ropes, and sound effects to macOS with ultra-lightweight memory usage and native Menu Bar support.",
+                f1Title: "🐱 Faithful Cat Animations & Audio",
+                f1Desc: "Yellow cat pauses/resumes and black cat resets—matching the original 394×344 card, handwritten number font, QuarticEase transitions, and WAV sound effects.",
+                f2Title: "📌 macOS Menu Bar & Free Dragging",
+                f2Desc: "Tuck Timiao neatly into the top macOS Menu Bar with live countdown text, or drag it freely anywhere on your desktop with Always-on-Top support.",
+                f3Title: "⚡ Pure Native Swift, Tiny Memory",
+                f3Desc: "Zero Electron overhead. Automatically releases SwiftUI textures, image caches, and idle audio buffers when tucked into the Menu Bar.",
+                f4Title: "🔔 Floating Cat Completion Alert",
+                f4Desc: "Slides out smoothly from the bottom-right corner with the peeking notification cat and original completion chime when time is up."
+            }
+        };
+
+        function setLang(lang) {
+            const dict = i18n[lang] || i18n.zh;
+            document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+            document.title = lang === 'en' ? 'Timiao - macOS Download' : 'Timiao 时喵 - macOS 下载';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+            document.getElementById('btnZh').classList.toggle('active', lang === 'zh');
+            document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+        }
+
+        document.getElementById('btnZh').addEventListener('click', () => setLang('zh'));
+        document.getElementById('btnEn').addEventListener('click', () => setLang('en'));
+    </script>
+</body>
+</html>

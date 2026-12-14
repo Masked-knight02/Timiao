@@ -1,0 +1,665 @@
+@font-face {
+    font-family: "MaybeCuteNumber";
+    src: url("./assets/MaybeCuteFont-Number.otf") format("opentype");
+    font-display: swap;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    color: #4a4a4a;
+}
+
+button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+*::selection {
+    background-color: rgba(255, 205, 47, 0.45);
+}
+
+a {
+    text-decoration: none;
+    display: block;
+}
+
+/* Fixed Top Bar (exact Easy Cat Timer styling) */
+#menu {
+    width: 100%;
+    height: 85px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 100;
+    background-color: #ffffff;
+    box-shadow: 0px 0px 20px 0px rgba(91, 91, 91, 0.25);
+}
+
+#menu .buttons {
+    min-width: 200px;
+    max-width: 1308px;
+    height: 85px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+}
+
+#menu .buttons .logo {
+    width: 65px;
+    height: 85px;
+    flex: 0 0 auto;
+    position: relative;
+    margin-left: 25px;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+#menu .buttons .logo:active {
+    transform: scale(0.85);
+}
+
+#menu .buttons .logo .image {
+    width: 65px;
+    height: 65px;
+    position: absolute;
+    top: 10px;
+    left: 1px;
+    background-image: url("./assets/Logo.png");
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
+}
+
+#menu .buttons .version {
+    width: 100px;
+    height: 85px;
+    flex: 0 0 auto;
+    position: relative;
+}
+
+#menu .buttons .version .rect {
+    position: absolute;
+    width: 45px;
+    height: 22px;
+    border-radius: 5px;
+    left: 16px;
+    top: 32px;
+    background-color: #656565;
+}
+
+#menu .buttons .version .corner {
+    position: absolute;
+    width: 0;
+    height: 0;
+    top: 37px;
+    left: 2px;
+    border: 8px solid;
+    border-color: transparent #656565 transparent transparent;
+    transform: scale(1, 0.55);
+}
+
+#menu .buttons .version .text {
+    position: absolute;
+    width: 45px;
+    height: 22px;
+    left: 16px;
+    top: 32px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffcd2f;
+    white-space: nowrap;
+    line-height: 22px;
+    text-align: center;
+    user-select: none;
+}
+
+#menu .buttons .whatIsIt,
+#menu .buttons .language {
+    height: 85px;
+    flex: 0 0 auto;
+    padding: 0 16px;
+    display: inline-block;
+    position: relative;
+}
+
+#menu .buttons .whatIsIt {
+    transition: transform 0.1s;
+}
+
+#menu .buttons .whatIsIt:active {
+    transform: scale(0.85);
+}
+
+#menu .buttons .whatIsIt .text,
+#menu .buttons .language .text {
+    position: relative;
+    white-space: nowrap;
+    line-height: 85px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #464644;
+    user-select: none;
+    cursor: pointer;
+}
+
+#menu .buttons .whatIsIt .line,
+#menu .buttons .language .line {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    position: relative;
+    top: -30px;
+    opacity: 0;
+    background-color: gray;
+    pointer-events: none;
+    transition: opacity 0.1s, transform 0.1s;
+    transform: scale(0.55, 1);
+}
+
+#menu .buttons .whatIsIt:hover .line,
+#menu .buttons .language:hover .line {
+    transform: scale(1, 1);
+    opacity: 0.5;
+}
+
+#menu .buttons .language .choose {
+    position: absolute;
+    width: 100px;
+    height: 90px;
+    left: 50%;
+    margin-left: -50px;
+    top: 65px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s, visibility 0.2s;
+}
+
+#menu .buttons .language:hover .choose {
+    opacity: 1;
+    visibility: visible;
+}
+
+#menu .buttons .language .choose .box {
+    position: absolute;
+    width: 100px;
+    height: 85px;
+    border-radius: 7px;
+    top: 5px;
+    background-color: #ececec;
+}
+
+#menu .buttons .language .choose .corner {
+    position: absolute;
+    width: 0;
+    height: 0;
+    top: -11px;
+    left: 40px;
+    border: 10px solid;
+    border-color: transparent transparent #ececec transparent;
+    transform: scale(0.7, 1);
+}
+
+#menu .buttons .language .choose .english,
+#menu .buttons .language .choose .chinese {
+    position: absolute;
+    width: 80px;
+    height: 26px;
+    border-radius: 4px;
+    left: 50%;
+    margin-left: -40px;
+    border: 2px solid transparent;
+    text-align: center;
+    line-height: 22px;
+    color: #4a463c;
+    font-size: 14px;
+    font-weight: bold;
+    user-select: none;
+    transition: transform 0.1s, border-color 0.1s;
+}
+
+#menu .buttons .language .choose .english {
+    top: 15px;
+}
+
+#menu .buttons .language .choose .chinese {
+    top: 47px;
+}
+
+#menu .buttons .language .choose button.active,
+#menu .buttons .language .choose button:hover {
+    border-color: #4a463c;
+}
+
+#menu .buttons .language .choose button:active {
+    transform: scale(0.85, 0.75);
+}
+
+#menu .buttons .null {
+    flex: 1 1 auto;
+}
+
+#menu .buttons .download {
+    width: 127px;
+    height: 41px;
+    border-radius: 10px;
+    flex: 0 0 auto;
+    margin-right: 19px;
+    background-color: #ffcd2f;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 41px;
+    color: #4a463c;
+    font-size: 15px;
+    font-weight: bold;
+    user-select: none;
+    transition: transform 0.1s;
+}
+
+#menu .buttons .download:active {
+    transform: scale(0.9, 0.8);
+}
+
+/* Main Content */
+#main {
+    width: 90%;
+    max-width: 880px;
+    margin: 135px auto 120px;
+    display: flex;
+    flex-direction: column;
+}
+
+#main .top {
+    width: 100%;
+    min-height: 440px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px;
+}
+
+/* Interactive Timiao Preview Card */
+.cat-stage {
+    width: 394px;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.timiao-menubar-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    background: #f5f5f7;
+    border: 1px solid #e5e5ea;
+    color: #3a3a3c;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.timiao-card {
+    width: 394px;
+    height: 344px;
+    border-radius: 22px;
+    background: #ffffff;
+    box-shadow: 0px 0px 24px 0px rgba(91, 91, 91, 0.24);
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+}
+
+.card-topbar {
+    position: absolute;
+    top: 10px;
+    right: 17px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+}
+
+.card-topbar .btn-setting {
+    width: 41px;
+    height: 21px;
+}
+
+.card-topbar .btn-min {
+    width: 17px;
+    height: 6px;
+}
+
+.card-topbar .btn-close {
+    width: 16px;
+    height: 18px;
+}
+
+.card-clock {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "MaybeCuteNumber", Helvetica, sans-serif;
+    font-size: 255px;
+    line-height: 1;
+    color: #656565;
+    padding-bottom: 16px;
+    pointer-events: none;
+}
+
+.cat-yellow {
+    position: absolute;
+    width: 256px;
+    height: 224px;
+    left: -35px;
+    top: 246px;
+    transition: top 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    z-index: 5;
+}
+
+.cat-yellow:hover {
+    top: 146px;
+}
+
+.cat-yellow .cat-body {
+    width: 256px;
+    height: 224px;
+    display: block;
+}
+
+.cat-yellow .cat-hand {
+    position: absolute;
+    width: 158px;
+    height: 44px;
+    left: 63px;
+    top: 130px;
+    pointer-events: none;
+}
+
+.cat-black {
+    position: absolute;
+    width: 233px;
+    height: 215px;
+    left: 182px;
+    top: 250px;
+    transition: top 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    z-index: 4;
+}
+
+.cat-black:hover {
+    top: 150px;
+}
+
+.cat-black .cat-body {
+    width: 233px;
+    height: 215px;
+    display: block;
+}
+
+.hover-hint {
+    margin-top: 14px;
+    font-size: 13px;
+    color: #9b9b9b;
+}
+
+/* Hero Right Column */
+#main .top .other {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#main .top .other .title1 {
+    color: #4a4a4a;
+    font-size: 40px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+#main .top .other .title2 {
+    color: #4a4a4a;
+    font-size: 40px;
+    font-weight: bold;
+    margin-top: 2px;
+    line-height: 1.2;
+}
+
+#main .top .other .text {
+    color: #9e9e9e;
+    font-size: 15px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+#main .top .other .button {
+    width: 253px;
+    height: 51px;
+    margin-top: 32px;
+    border: 2px solid #f4c01a;
+    border-radius: 10px;
+    background-color: #ffcd2f;
+    color: #4a463c;
+    font-size: 19px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 47px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.15s;
+}
+
+#main .top .other .button:hover {
+    box-shadow: 0 6px 18px rgba(255, 205, 47, 0.35);
+}
+
+#main .top .other .button:active {
+    transform: scale(0.95, 0.88);
+}
+
+.meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #656565;
+    background: #f4f4f4;
+    padding: 5px 10px;
+    border-radius: 6px;
+}
+
+/* Divider & Bottom Links */
+#main .line {
+    width: 100%;
+    height: 2px;
+    margin-top: 48px;
+    background-color: #e1e1e1;
+}
+
+#main .bottom {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    margin-top: 48px;
+}
+
+#main .bottom .alsoInHere {
+    display: flex;
+    flex-direction: column;
+    min-width: 160px;
+    margin-left: 24px;
+}
+
+#main .bottom .sourceCode {
+    display: flex;
+    flex-direction: column;
+    min-width: 160px;
+    margin-left: 120px;
+}
+
+#main .bottom .title {
+    color: #5a5a5a;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+#main .bottom a {
+    color: #777777;
+    font-size: 15px;
+    margin-top: 16px;
+}
+
+#main .bottom .alsoInHere a:first-of-type,
+#main .bottom .sourceCode a:first-of-type {
+    margin-top: 28px;
+}
+
+#main .bottom a:hover {
+    text-decoration: underline;
+    color: #4a463c;
+}
+
+/* About Section */
+.about-section {
+    margin-top: 72px;
+    padding-top: 40px;
+    border-top: 1px solid #efefef;
+}
+
+.about-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.about-header .notif-cat {
+    width: 120px;
+    height: auto;
+    flex: 0 0 auto;
+}
+
+.about-header h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    color: #4a4a4a;
+}
+
+.about-header p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #777777;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.feature-card {
+    background: #fafafa;
+    border: 1px solid #eeeeee;
+    border-radius: 14px;
+    padding: 20px 22px;
+}
+
+.feature-card .f-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #4a463c;
+    margin-bottom: 8px;
+}
+
+.feature-card .f-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #777777;
+}
+
+/* Responsive */
+@media screen and (max-width: 860px) {
+    #main .top {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    #main .top .other {
+        align-items: center;
+    }
+
+    .meta-badges {
+        justify-content: center;
+    }
+
+    #main .bottom .sourceCode {
+        margin-left: 72px;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media screen and (max-width: 560px) {
+    #menu .buttons .download {
+        display: none;
+    }
+
+    .cat-stage {
+        transform: scale(0.82);
+        transform-origin: top center;
+        margin-bottom: -54px;
+    }
+
+    #main .top .other .title1,
+    #main .top .other .title2 {
+        font-size: 30px;
+    }
+
+    #main .bottom {
+        flex-direction: column;
+        gap: 36px;
+    }
+
+    #main .bottom .sourceCode {
+        margin-left: 24px;
+    }
+
+    .about-header {
+        flex-direction: column;
+        text-align: center;
+    }
+}
