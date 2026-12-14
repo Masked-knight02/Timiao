@@ -16,6 +16,7 @@ fi
 swift build -c release -Xswiftc -Osize
 
 echo "==> Assembling ${APP_BUNDLE}..."
+pkill -x "${APP_NAME}" 2>/dev/null || true
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS"
 mkdir -p "$APP_BUNDLE/Contents/Resources"

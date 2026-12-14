@@ -49,6 +49,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         notificationManager.closeAllNotifications()
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showMainWindow(activate: true)
+        return true
+    }
+
     // MARK: - Wiring
 
     private func wireCallbacks() {
@@ -223,9 +228,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let rect = NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight)
         mainWindow = TimiaoWindow(
             contentRect: rect,
-            styleMask: [.borderless],
+            styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
-            defer: true
+            defer: false
         )
         mainWindow.title = "Timiao"
         mainWindow.isOpaque = false
@@ -233,6 +238,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         mainWindow.hasShadow = false
         mainWindow.isMovableByWindowBackground = true
         mainWindow.hidesOnDeactivate = false
+        mainWindow.becomesKeyOnlyIfNeeded = false
         mainWindow.isReleasedWhenClosed = false
         mainWindow.center()
 
@@ -271,6 +277,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             mainWindow.contentView = hosting
         }
 
+        mainWindow.orderFrontRegardless()
         mainWindow.makeKeyAndOrderFront(nil)
         if activate {
             NSApp.activate(ignoringOtherApps: true)
