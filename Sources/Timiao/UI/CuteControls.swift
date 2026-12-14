@@ -253,6 +253,27 @@ struct CuteVolumeSlider: View {
     }
 }
 
+// MARK: - WindowDragView (Guaranteed 120Hz native macOS window dragging inside SwiftUI)
+
+final class DraggableBackgroundNSView: NSView {
+    override var mouseDownCanMoveWindow: Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        window?.performDrag(with: event)
+    }
+}
+
+struct WindowDragView: NSViewRepresentable {
+    func makeNSView(context: Context) -> DraggableBackgroundNSView {
+        let view = DraggableBackgroundNSView()
+        view.wantsLayer = true
+        view.layer?.backgroundColor = NSColor.clear.cgColor
+        return view
+    }
+
+    func updateNSView(_ nsView: DraggableBackgroundNSView, context: Context) {}
+}
+
 // MARK: - InteractiveDigitBox (Always-visible SwiftUI Digits + Native Keyboard & Scroll Handling)
 
 final class DigitInputNSView: NSView {
@@ -265,11 +286,34 @@ final class DigitInputNSView: NSView {
     var onReturnPressed: (() -> Void)?
 
     private var accumulatedDelta: CGFloat = 0
+    private var mouseDownEvent: NSEvent?
+    private var mouseDownLocation: NSPoint = .zero
+    private var didStartDrag: Bool = false
 
     override var acceptsFirstResponder: Bool { true }
 
     override func mouseDown(with event: NSEvent) {
-        window?.makeFirstResponder(self)
+        mouseDownEvent = event
+        mouseDownLocation = event.locationInWindow
+        didStartDrag = false
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard !didStartDrag else { return }
+        let dx = event.locationInWindow.x - mouseDownLocation.x
+        let dy = event.locationInWindow.y - mouseDownLocation.y
+        if hypot(dx, dy) >= 4.0, let downEvent = mouseDownEvent {
+            didStartDrag = true
+            window?.performDrag(with: downEvent)
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if !didStartDrag {
+            window?.makeFirstResponder(self)
+        }
+        mouseDownEvent = nil
+        didStartDrag = false
     }
 
     override func becomeFirstResponder() -> Bool {

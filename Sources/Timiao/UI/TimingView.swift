@@ -12,9 +12,10 @@ struct TimingView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            // Solid white card background
+            // Solid white card background (non-hit-testing so base WindowDragView handles drag!)
             Color.white
                 .frame(width: 394, height: 344)
+                .allowsHitTesting(false)
 
             // Second card (#e2e2e2, 139 x 177, left: 193, top: 82)
             RoundedRectangle(cornerRadius: 10, style: .continuous)

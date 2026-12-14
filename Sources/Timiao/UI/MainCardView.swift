@@ -15,6 +15,10 @@ struct MainCardView: View {
 
             // Clipped Content Layers (exact Z-order from MainWindow.xaml)
             ZStack(alignment: .topLeading) {
+                // Base native drag surface so dragging works anywhere on the card
+                WindowDragView()
+                    .frame(width: 394, height: 344)
+
                 // Layer 1: Giant Countdown Clock
                 ClockView(timeText: appState.formattedRemainingTime)
 
@@ -42,48 +46,53 @@ struct MainCardView: View {
                     SettingOverlayView(appState: appState)
                 }
 
-                // Layer 6: Top-right Window Controls (Setting, Tuck to Menu Bar, Quit)
-                HStack(spacing: 2) {
-                    Spacer()
+                // Layer 6: Top Title Bar (draggable strip + Setting, Tuck to Menu Bar, Quit)
+                ZStack(alignment: .topTrailing) {
+                    WindowDragView()
+                        .frame(width: 394, height: 40)
 
-                    CuteToggleButton(
-                        image: ResourceLoader.shared.nsImage("Image/Icon/Setting.png"),
-                        width: 52,
-                        height: 24,
-                        iconWidth: 41,
-                        iconHeight: 21,
-                        iconOffset: CGSize(width: 0, height: 2),
-                        isChecked: $appState.isSettingsOpen
-                    )
+                    HStack(spacing: 2) {
+                        Spacer()
 
-                    CuteIconButton(
-                        image: ResourceLoader.shared.nsImage("Image/Icon/Minimum.png"),
-                        width: 24,
-                        height: 24,
-                        iconWidth: 17,
-                        iconHeight: 6,
-                        showHoverBackground: true,
-                        action: {
-                            appState.onMinimizeToMenuBar?()
-                        }
-                    )
-                    .help(appState.language == .chinese ? "收纳到顶部状态栏" : "Hide to Menu Bar")
+                        CuteToggleButton(
+                            image: ResourceLoader.shared.nsImage("Image/Icon/Setting.png"),
+                            width: 52,
+                            height: 24,
+                            iconWidth: 41,
+                            iconHeight: 21,
+                            iconOffset: CGSize(width: 0, height: 2),
+                            isChecked: $appState.isSettingsOpen
+                        )
 
-                    CuteIconButton(
-                        image: ResourceLoader.shared.nsImage("Image/Icon/Close.png"),
-                        width: 24,
-                        height: 24,
-                        iconWidth: 16,
-                        iconHeight: 18,
-                        showHoverBackground: true,
-                        action: {
-                            appState.onQuitApp?()
-                        }
-                    )
-                    .help(appState.language == .chinese ? "退出时喵" : "Quit Timiao")
+                        CuteIconButton(
+                            image: ResourceLoader.shared.nsImage("Image/Icon/Minimum.png"),
+                            width: 24,
+                            height: 24,
+                            iconWidth: 17,
+                            iconHeight: 6,
+                            showHoverBackground: true,
+                            action: {
+                                appState.onMinimizeToMenuBar?()
+                            }
+                        )
+                        .help(appState.language == .chinese ? "收纳到顶部状态栏" : "Hide to Menu Bar")
+
+                        CuteIconButton(
+                            image: ResourceLoader.shared.nsImage("Image/Icon/Close.png"),
+                            width: 24,
+                            height: 24,
+                            iconWidth: 16,
+                            iconHeight: 18,
+                            showHoverBackground: true,
+                            action: {
+                                appState.onQuitApp?()
+                            }
+                        )
+                        .help(appState.language == .chinese ? "退出时喵" : "Quit Timiao")
+                    }
+                    .padding(.top, 8)
+                    .padding(.trailing, 17)
                 }
-                .padding(.top, 8)
-                .padding(.trailing, 17)
                 .frame(width: 394, height: 40, alignment: .topTrailing)
             }
             .frame(width: 394, height: 344)
