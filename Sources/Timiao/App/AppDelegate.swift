@@ -5,9 +5,27 @@ import SwiftUI
 
 final class TimiaoWindow: NSPanel {
     var onReturnKeyInSetting: (() -> Void)?
+    var onMinimizeShortcut: (() -> Void)?
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if flags == .command, let chars = event.charactersIgnoringModifiers?.lowercased() {
+            switch chars {
+            case "m", "h":
+                onMinimizeShortcut?()
+                return true
+            case "q":
+                NSApp.terminate(nil)
+                return true
+            default:
+                break
+            }
+        }
+        return super.performKeyEquivalent(with: event)
+    }
 
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 36 || event.keyCode == 76 {
@@ -247,6 +265,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let self, self.appState.phase == .setting else { return }
             AudioSystem.shared.play(.defaultButtonUp)
             self.appState.startTimer()
+        }
+        mainWindow.onMinimizeShortcut = { [weak self] in
+            self?.hideToMenuBar()
         }
 
         applyWindowLevel(alwaysOnTop: appState.alwaysOnTop)
